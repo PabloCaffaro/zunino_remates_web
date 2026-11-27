@@ -5,11 +5,20 @@ import { resolve } from "node:path";
 loadEnvFile(resolve(process.cwd(), ".env.local"));
 
 export const DEFAULT_PREVIEW_URL =
-  "https://zunino-remates-33muv478x-pablocaffaros-projects.vercel.app/";
-export const EXPECTED_PREVIEW_SHA = "7b5e179383e8c1dff0d112e30dfd82f994fb0493";
+  "https://zunino-remates-qh0ns467q-pablocaffaros-projects.vercel.app/";
+const DEFAULT_PREVIEW_SHA = "3e8e5d11271c251982a7a492f83b8307c257765d";
 export const VERCEL_STORAGE_STATE = resolve(process.cwd(), ".playwright", "vercel-bypass.json");
 
-const baseURL = process.env.E2E_BASE_URL ?? DEFAULT_PREVIEW_URL;
+const explicitURL = process.env.E2E_BASE_URL?.trim();
+const explicitSHA = process.env.E2E_EXPECTED_PREVIEW_SHA?.trim();
+if (Boolean(explicitURL) !== Boolean(explicitSHA)) {
+  throw new Error("E2E_BASE_URL y E2E_EXPECTED_PREVIEW_SHA deben configurarse juntos.");
+}
+if (explicitSHA && !/^[0-9a-f]{40}$/i.test(explicitSHA)) {
+  throw new Error("E2E_EXPECTED_PREVIEW_SHA debe ser un SHA Git completo.");
+}
+export const EXPECTED_PREVIEW_SHA = explicitSHA ?? DEFAULT_PREVIEW_SHA;
+const baseURL = explicitURL ?? DEFAULT_PREVIEW_URL;
 
 export default defineConfig({
   testDir: "./tests/e2e",
